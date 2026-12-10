@@ -5,7 +5,133 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Portfolio Tristan Bourcier-Loisel</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<style>
+/* Concept : petit site d'étudiant, simple. Fond clair, cartes sobres, onglets soulignés, quelques dessins d'ordinateur et de manette. */
+:root {
+  --bg: #F5F7FC; --paper: #FFFFFF; --ink: #1B2238; --muted: #566080; --line: #CBD3E8;
+  --accent: #3558F0; --accent-soft: #E6ECFF;
+  --coral: #FF6B5E; --yellow: #FFC93C; --mint: #3DDC97; --sky: #7CC4FF; --blue: #3558F0; --screen: #171D38;
+  --blob1: #FFE08A; --blob2: #BFE3FF; --blob3: #FFB4AC;
+  --f: "Nunito", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --f-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12162A; --paper: #1B2038; --ink: #EEF0FF; --muted: #A9B2DD; --line: #343C66;
+    --accent: #9DB2FF; --accent-soft: #26305E; --screen: #0A0D1C;
+    --blob1: #4A4015; --blob2: #1E4660; --blob3: #5A2A2A; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12162A; --paper: #1B2038; --ink: #EEF0FF; --muted: #A9B2DD; --line: #343C66;
+  --accent: #9DB2FF; --accent-soft: #26305E; --screen: #0A0D1C;
+  --blob1: #4A4015; --blob2: #1E4660; --blob3: #5A2A2A; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg); color: var(--ink);
+  font-family: var(--f); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 40px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+a { color: var(--accent); overflow-wrap: anywhere; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 960px; margin: 0 auto; }
+h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
+.ic { display: block; flex: none; }
+.o { stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.fn { fill: none; } .fc { fill: var(--coral); } .fy { fill: var(--yellow); } .fm { fill: var(--mint); }
+.fk { fill: var(--sky); } .fb { fill: var(--blue); } .fw { fill: var(--paper); } .fi { fill: var(--ink); } .fs { fill: var(--screen); }
+.b1 { fill: var(--blob1); } .b2 { fill: var(--blob2); } .b3 { fill: var(--blob3); }
+.t-mono { font-family: var(--f-mono); font-size: 13px; font-weight: 700; fill: var(--mint); }
+
+/* Barre du haut */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 11; background: var(--paper); border-bottom: 1px solid var(--line);
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+.bar .wrap { display: flex; align-items: center; gap: 20px; }
+.name { font-weight: 800; white-space: nowrap; padding-block: 12px; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; min-width: 0; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 14px 12px 11px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 800; }
+
+.panel { padding-block: 32px 8px; }
+.panel[hidden] { display: none; }
+.panel > h2, .panel .wrap > h2 { font-size: 1.6rem; font-weight: 800; margin-bottom: 6px; }
+.intro { color: var(--muted); margin: 0 0 22px; max-width: 62ch; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; min-width: 0; }
+.btn { background: var(--accent); color: var(--paper); border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 700; cursor: pointer; }
+.btn:hover { opacity: 0.9; }
+.btn.alt { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 0.82rem; background: var(--accent-soft); border-radius: 6px; padding: 1px 9px; }
+
+/* Accueil */
+.hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 32px; align-items: center; }
+.hero > * { min-width: 0; }
+.hero h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); font-weight: 800; overflow-wrap: anywhere; }
+.hero .sub { color: var(--accent); font-weight: 700; margin: 0 0 6px; }
+.hero p.lead { margin: 14px 0 20px; max-width: 50ch; color: var(--muted); }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.scene { display: block; width: 100%; max-width: 520px; height: auto; margin-inline: auto; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; }
+.three .card { display: flex; flex-direction: column; gap: 6px; }
+.three h3 { font-size: 1.05rem; }
+.three p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+.about { margin-top: 36px; }
+.about h2 { font-size: 1.25rem; margin-bottom: 8px; }
+.about p { margin: 0 0 8px; max-width: 64ch; }
+
+/* Projets */
+.list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.fiche h3 { font-size: 1.15rem; font-weight: 800; }
+.fhead { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.fhead .plate { width: 48px; height: 48px; border-radius: 10px; background: var(--accent-soft); display: grid; place-items: center; flex: none; }
+.fhead small { display: block; color: var(--muted); font-size: 0.85rem; }
+.fiche dl { margin: 0; display: grid; grid-template-columns: 130px 1fr; gap: 8px 16px; }
+.fiche dt { font-weight: 800; font-size: 0.9rem; color: var(--muted); }
+.fiche dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.fiche .todo { margin-top: 12px; font-size: 0.88rem; color: var(--muted); border-left: 3px solid var(--yellow); padding-left: 10px; }
+
+/* Tableaux */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+table { border-collapse: collapse; width: 100%; font-size: 0.93rem; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--accent-soft); font-size: 0.85rem; }
+.comp table { min-width: 640px; }
+#p-preuves table { min-width: 560px; }
+#p-preuves small { color: var(--muted); }
+.veille h3 { font-size: 1.15rem; margin: 26px 0 10px; }
+.veille ul { margin: 0; padding-left: 1.2em; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.stats .card { display: flex; flex-direction: column; gap: 4px; }
+.stats strong { font-size: 1.6rem; color: var(--accent); }
+.stats span { color: var(--muted); font-size: 0.9rem; }
+.src { color: var(--muted); font-size: 0.85rem; margin: 8px 0 0; }
+.steps { margin: 0; padding-left: 1.3em; }
+.steps li { margin-bottom: 4px; }
+.veille p { max-width: 68ch; }
+.veille .tbl table { min-width: 480px; }
+.arts { display: grid; gap: 12px; }
+.arts .card p { margin: 4px 0 0; }
+.arts .d { color: var(--muted); font-size: 0.85rem; }
+.contact { display: flex; gap: 18px; align-items: center; }
+.contact p { margin: 0 0 6px; }
+footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.85rem; }
+
+@media (max-width: 760px) {
+  .hero, .three, .stats { grid-template-columns: 1fr; }
+  .fiche dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .fiche dd { margin-bottom: 8px; }
+  .name { display: none; }
+}
+</style>
 </head>
 <body>
 
@@ -166,7 +292,7 @@
 
   <section class="panel" id="p-preuves" role="tabpanel" aria-labelledby="t-preuves" hidden>
     <h2>Mes preuves</h2>
-    <p class="intro">Un lien vers le document que j'ai rendu pour chaque projet. Les captures d'écran manquantes seront ajoutées.</p>
+    <p class="intro">Un lien vers le document que j'ai rendu pour chaque projet.</p>
     <div class="tbl">
       <table>
         <thead><tr><th>Projet</th><th>Date</th><th>Document</th></tr></thead>
@@ -190,7 +316,7 @@
           <tr><td>Écrire et tester un algorithme simple</td><td>Premier algorithme</td><td>Pseudo-codes et tests</td></tr>
           <tr><td>Retrouver la règle de la charte qui s'applique</td><td>Charte informatique</td><td>Dix situations justifiées</td></tr>
           <tr><td>Créer des comptes et une partition sous Windows</td><td>Poste de travail</td><td>Procédures écrites</td></tr>
-          <tr><td>Suivre un sujet avec une veille</td><td>Veille sur le phishing</td><td>Document de veille</td></tr>
+          <tr><td>Suivre un sujet avec une veille</td><td>Veille sur le phishing</td><td>Présentation et document de veille</td></tr>
         </tbody>
       </table>
     </div>
@@ -198,23 +324,74 @@
 
   <section class="panel veille" id="p-veille" role="tabpanel" aria-labelledby="t-veille" hidden>
     <h2>Ma veille</h2>
-    <p class="intro">Sujet : l'hameçonnage (phishing) et la protection des comptes, avec la double authentification (MFA) et les passkeys. Je l'ai choisi parce qu'on l'a travaillé en cours et que je voulais comprendre comment on peut contourner le MFA.</p>
+    <p class="intro">Sujet : l'hameçonnage (phishing) et la protection des comptes, avec la double authentification (MFA) et les passkeys. J'en ai fait une présentation : <a href="https://docs.google.com/presentation/d/1Z8kqseJwJTCMMbMA3oQRM_UpD6m2T2BYKLHUNI1DrB0/edit" target="_blank" rel="noopener">voir les diapositives</a>.</p>
+
+    <h3>Mon besoin</h3>
+    <p>Je voulais comprendre comment le MFA peut être contourné, ce que je n'avais pas su expliquer dans mon TP sur les mots de passe. Mon objectif : savoir expliquer les attaques actuelles et conseiller des protections à des utilisateurs.</p>
+
     <h3>Mes sources</h3>
-    <ul>
-      <li>Cybermalveillance.gouv.fr (site officiel)</li>
-      <li>CERT-FR de l'ANSSI (alertes de sécurité)</li>
-      <li>IT-Connect et Clubic (sites d'actualité informatique)</li>
-      <li>CNIL (conseils sur les mots de passe et les données)</li>
-    </ul>
-    <h3>Ce que j'ai trouvé</h3>
-    <div class="arts">
-      <div class="card"><span class="d">27/03/2026 · Économie Matin, d'après Cybermalveillance.gouv.fr</span><p>En 2025, il y a eu plus de 500 000 demandes d'assistance en France, environ 20 % de plus qu'en 2024. L'hameçonnage est la première menace (+70 %).</p><p><a href="https://www.economiematin.fr/?p=216423" target="_blank" rel="noopener">Voir l'article</a></p></div>
-      <div class="card"><span class="d">Fiche V260129 · Cybermalveillance.gouv.fr</span><p>Les bons réflexes : vérifier l'adresse du site, survoler le lien sans cliquer, ne jamais donner d'informations sensibles par message.</p><p><a href="https://www.cybermalveillance.gouv.fr/medias/2026/02/260129_FicheReflexe_Hameconnage.pdf" target="_blank" rel="noopener">Voir la fiche</a></p></div>
-      <div class="card"><span class="d">21/04/2026 · Clubic</span><p>Une passkey résiste au phishing parce que la clé privée reste sur l'appareil. Mais elle crée une dépendance envers Apple, Google ou Microsoft.</p><p><a href="https://www.clubic.com/dossier-609937-passkeys-la-technologie-anti-phishing-d-apple-et-google-qui-cree-une-nouvelle-dependance.html" target="_blank" rel="noopener">Voir l'article</a></p></div>
-      <div class="card"><span class="d">10/07/2026 · IT-Connect</span><p>Une attaque sur Microsoft 365 par « code d'appareil » : la victime saisit un code sur la vraie page Microsoft et autorise l'attaquant sans le savoir. Le MFA ne bloque rien dans ce cas.</p><p><a href="https://www.it-connect.fr/debull-device-code-phishing-microsoft-365/" target="_blank" rel="noopener">Voir l'article</a></p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Source</th><th>Type</th><th>Pourquoi</th></tr></thead>
+      <tbody>
+        <tr><td>Cybermalveillance.gouv.fr</td><td>Site officiel</td><td>Fiches réflexes et chiffres de l'année, fiable</td></tr>
+        <tr><td>CERT-FR (ANSSI)</td><td>Site officiel</td><td>Alertes et avis de sécurité</td></tr>
+        <tr><td>IT-Connect</td><td>Site spécialisé</td><td>Explique les attaques récentes en français</td></tr>
+        <tr><td>Clubic</td><td>Site d'actualité</td><td>Dossiers faciles à lire, parle des passkeys</td></tr>
+        <tr><td>CNIL</td><td>Site officiel</td><td>Conseils</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>L'hameçonnage en chiffres</h3>
+    <div class="stats">
+      <div class="card"><strong>500 000</strong><span>demandes d'assistance en 2025, environ 20 % de plus qu'en 2024</span></div>
+      <div class="card"><strong>+70 %</strong><span>pour l'hameçonnage, 1re menace : près d'un tiers des demandes</span></div>
+      <div class="card"><strong>+107 %</strong><span>de violations de données en 1 an</span></div>
     </div>
+    <p class="src">Source : <a href="https://www.economiematin.fr/?p=216423" target="_blank" rel="noopener">Économie Matin</a>, d'après Cybermalveillance.gouv.fr (27/03/2026)</p>
+
+    <h3>Les bons réflexes</h3>
+    <ol class="steps">
+      <li>Vérifier l'adresse de l'expéditeur et le vrai nom de domaine.</li>
+      <li>Survoler le lien sans cliquer pour voir où il mène.</li>
+      <li>Ne jamais donner d'informations sensibles par message.</li>
+      <li>En cas de doute, contacter directement l'organisme.</li>
+    </ol>
+    <p class="src">Source : <a href="https://www.cybermalveillance.gouv.fr/medias/2026/02/260129_FicheReflexe_Hameconnage.pdf" target="_blank" rel="noopener">Cybermalveillance.gouv.fr, fiche réflexes « Hameçonnage »</a> (V260129)</p>
+
+    <h3>Les passkeys</h3>
+    <p>Le service en ligne garde la clé publique, l'appareil garde la clé privée. La clé privée ne quitte jamais l'appareil, donc un faux site ne peut pas la récupérer. Limite : on dépend d'Apple, de Google ou de Microsoft, et migrer n'est pas simple.</p>
+    <p class="src">Source : <a href="https://www.clubic.com/dossier-609937-passkeys-la-technologie-anti-phishing-d-apple-et-google-qui-cree-une-nouvelle-dependance.html" target="_blank" rel="noopener">Clubic</a> (21/04/2026)</p>
+
+    <h3>Le MFA contourné</h3>
+    <p>Exemple : l'attaque « device code » sur Microsoft 365.</p>
+    <ol class="steps">
+      <li>L'attaquant demande un code d'appareil à Microsoft.</li>
+      <li>Il envoie ce code à la victime avec un message qui l'incite à se connecter.</li>
+      <li>La victime saisit le code sur la vraie page Microsoft et valide la connexion.</li>
+      <li>L'attaquant récupère l'accès au compte, sans connaître le mot de passe.</li>
+    </ol>
+    <p>Ici, c'est la victime elle-même qui valide la connexion.</p>
+    <p class="src">Source : <a href="https://www.it-connect.fr/debull-device-code-phishing-microsoft-365/" target="_blank" rel="noopener">IT-Connect</a> (10/07/2026)</p>
+
     <h3>Ce que j'en retiens</h3>
-    <p>Un mot de passe seul ne suffit pas, et le MFA aide mais n'arrête pas toutes les attaques. Après une attaque, il faut aussi fermer les sessions, pas seulement changer le mot de passe.</p>
+    <ul>
+      <li>Le MFA aide beaucoup, mais il ne suffit pas toujours.</li>
+      <li>L'hameçonnage reste la première menace en France et il augmente.</li>
+      <li>Après une attaque, changer le mot de passe ne suffit pas : il faut aussi fermer les sessions et annuler les jetons de connexion.</li>
+      <li>Les passkeys protègent mieux du phishing, mais dépendent d'Apple, de Google ou de Microsoft.</li>
+    </ul>
+
+    <h3>Lien avec mes cours</h3>
+    <div class="tbl"><table>
+      <tbody>
+        <tr><td>TP « Enquête sur un e-mail suspect »</td><td>Regarder le vrai nom de domaine : le TP dit la même chose.</td></tr>
+        <tr><td>TP « Mots de passe, hachage et MFA »</td><td>J'avais écrit qu'on peut contourner le MFA. Maintenant j'ai un exemple précis.</td></tr>
+        <tr><td>TD « Audit TechNova »</td><td>J'avais proposé la double authentification et la formation au phishing : les articles confirment les deux.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Bilan</h3>
+    <p>Je comprends mieux pourquoi on ne peut pas se contenter d'un mot de passe, même avec le MFA.</p>
   </section>
 
   <section class="panel" id="p-contact" role="tabpanel" aria-labelledby="t-contact" hidden>
@@ -223,16 +400,110 @@
     <div class="card contact">
       <svg class="ic" width="64" height="64" aria-hidden="true"><use href="#i-mail"/></svg>
       <div>
-        <p>E-mail : à ajouter</p>
-        <p>GitHub / LinkedIn : à ajouter</p>
+        <p>E-mail : <a href="mailto:bourciertristan@gmail.com">bourciertristan@gmail.com</a></p>
+        <p>GitHub : <a href="https://github.com/bourciertristan" target="_blank" rel="noopener">github.com/bourciertristan</a></p>
       </div>
     </div>
   </section>
 
-  <footer>Portfolio de première année de BTS SIO, mis à jour le 19/11/2026. TechNova et ARENA CLUB sont des cas fictifs donnés en cours.</footer>
+  <footer>Portfolio de première année de BTS SIO, mis à jour le 10/12/2026. TechNova et ARENA CLUB sont des cas fictifs donnés en cours.</footer>
 </main>
 
-<script src="script.js"></script>
+<script>
+var TABS = ["accueil", "projets", "preuves", "competences", "veille", "contact"];
+var DATA = [
+  { ico: "i-shield", title: "Audit de cybersécurité de TechNova", date: "01/10/2026 · TD",
+    contexte: "TechNova est une PME fictive de 30 salariés. On devait faire un premier diagnostic de sécurité de son système d'information.",
+    fait: "J'ai repéré 8 situations à risque (compte administrateur partagé, mot de passe Wi-Fi jamais changé, ancien salarié avec un compte actif, sauvegarde toujours branchée au serveur...). J'ai classé des éléments en vulnérabilité, menace ou conséquence, puis proposé des mesures. J'ai aussi regardé les risques d'un agent IA qui aurait accès à tout le système.",
+    appris: "Une vulnérabilité est une faiblesse, une menace est ce qui peut l'exploiter. Mes 3 priorités pour TechNova : la double authentification, des sauvegardes séparées du réseau et des droits réduits au minimum.",
+    preuve: "TD_Bloc3_Audit_Cybersecurite_TechNova_rempli", todo: "" },
+  { ico: "i-lock", title: "Droits d'accès dans l'application ARENA CLUB", date: "02/11/2026 · TP",
+    contexte: "ARENA CLUB (club de sport fictif) veut une application avec 4 rôles : administrateur, secrétaire, entraîneur et adhérent.",
+    fait: "J'ai rempli le tableau des droits de chaque rôle, puis repéré 3 défauts : un entraîneur qui voit les paiements de tout le monde, un ancien secrétaire qui garde son compte, et un numéro qu'on peut changer dans l'URL pour voir le dossier d'un autre.",
+    appris: "Moindre privilège : chaque rôle a seulement les droits dont il a besoin. Cacher un bouton ne suffit pas, c'est le serveur qui doit vérifier le rôle avant de supprimer. Deux mots de passe ne font pas une double authentification.",
+    preuve: "BLOC3_TP_Etudiant_Droits_Acces_v2", todo: "" },
+  { ico: "i-shield", title: "Compte piraté", date: "28/09/2026 · TP",
+    contexte: "Une étudiante clique sur un faux mail Microsoft et donne son mot de passe. Ensuite, ses contacts reçoivent le même mail depuis son compte.",
+    fait: "J'ai remis l'attaque dans l'ordre (6 étapes), cherché où on aurait pu l'arrêter, listé les premières actions à faire et écrit le ticket SEC-001.",
+    appris: "La première action est de changer le mot de passe depuis un appareil sûr et de fermer les sessions ouvertes. La double authentification aurait bloqué le pirate.",
+    preuve: "BTS_SIO_Bloc3_Incident_Cybersecurite_P1", todo: "" },
+  { ico: "i-mail", title: "Enquête sur un e-mail suspect", date: "17/09/2026 · TP",
+    contexte: "Un faux mail « Support Microsoft 365 ». Le nom de domaine est inventé pour l'exercice et on n'ouvre pas le lien.",
+    fait: "J'ai relevé 6 indices (adresse de l'expéditeur, urgence, demande de mot de passe, lien...), analysé deux URL, puis écrit une fiche de 5 réflexes pour des salariés. Mes sources : Cybermalveillance.gouv.fr et la CNIL.",
+    appris: "Le vrai nom de domaine est celui juste avant l'extension. Le HTTPS chiffre l'échange mais ne prouve pas que le site est honnête.",
+    preuve: "TP_Bloc3_Enquete_Email_Suspect_Etudiant", todo: "" },
+  { ico: "i-lock", title: "Mots de passe, hachage et MFA", date: "21/09/2026 · TP court",
+    contexte: "TP sur la sécurité d'un compte utilisateur.",
+    fait: "J'ai répondu aux questions sur le credential stuffing, le hachage et la MFA. En bonus, j'ai cherché ce que sont bcrypt, Argon2 et le salage.",
+    appris: "Un service garde une empreinte du mot de passe, pas le mot de passe lui-même. Le salage évite que deux mots de passe identiques donnent la même empreinte.",
+    preuve: "BTS_SIO_Bloc3_Exercice_Mots_de_passe_Hachage_MFA", todo: "" },
+  { ico: "i-code", title: "Mon premier algorithme", date: "25 au 28/09/2026 · TP",
+    contexte: "Une billetterie d'association : calculer le prix total de plusieurs billets.",
+    fait: "J'ai écrit le pseudo-code et testé avec plusieurs valeurs (12 € x 3 billets = 36 €). J'ai ajouté 2 € de frais (ça donne 38 €), corrigé un algorithme où les instructions étaient dans le mauvais ordre, et inventé mon propre problème : l'addition d'un restaurant avec pourboire. En bonus, j'ai traduit la billetterie en PHP.",
+    appris: "On pense à la logique avant d'écrire le code. Un calcul juste peut donner un résultat bizarre (un billet à 0 €), donc il faut tester aussi les cas limites.",
+    preuve: "TP1_Construire_son_premier_algorithme_complete", todo: "" },
+  { ico: "i-table", title: "Charte informatique", date: "07/09/2026 · TP",
+    contexte: "La charte informatique de l'établissement et dix situations de salariés.",
+    fait: "Pour chaque situation, j'ai dit si le salarié fraude ou non en citant la règle de la charte (mot de passe sur un post-it, logiciel installé sans autorisation, IA générative interdite...).",
+    appris: "Je sais retrouver dans un texte la règle qui s'applique et la citer.",
+    preuve: "réponse charte informatique", todo: "" },
+  { ico: "i-server", title: "Poste de travail : Windows et Ubuntu", date: "15 au 28/09/2026 · TP",
+    contexte: "Prendre en main un poste Windows et préparer une machine virtuelle Ubuntu.",
+    fait: "J'ai décrit comment créer une partition de données et des comptes administrateur et utilisateur standard, et comment installer des logiciels libres et régler le proxy. J'ai écrit 17 commandes (dir, cd, md, ipconfig, ping...). Pour Ubuntu, j'ai noté les réglages de la machine dans VirtualBox : 4 Go de mémoire, 2 processeurs, un disque de 25 Go.",
+    appris: "La différence entre un compte administrateur et un utilisateur standard.",
+    preuve: "tp chapitre 2 et ubuntu", todo: "" }
+];
+
+var PREUVES = [["Audit de cybersécurité de TechNova", "01/10/2026", "TD_Bloc3_Audit_Cybersecurite_TechNova_rempli", "https://docs.google.com/document/d/1EfduvvL6OxODueImjop6FdrFeHHw1nSlCZRuSayAp5s/edit", "Mon tableau des situations à risque et mes mesures."], ["Droits d'accès ARENA CLUB", "02/11/2026", "BLOC3_TP_Etudiant_Droits_Acces_v2", "https://docs.google.com/document/d/1wtZ7iwTQG2mPivVEkEFP2OowgiN3dq4rw0tK7sMfsO0/edit", "Le tableau des droits par rôle."], ["Compte piraté", "28/09/2026", "BTS_SIO_Bloc3_Incident_Cybersecurite_P1", "https://docs.google.com/document/d/17jIYR3WJYXuBVI9tMU6MqUBNHM6uyKH8UcV8hVH6Mmg/edit", "La chaîne d'attaque et le ticket SEC-001."], ["Enquête sur un e-mail suspect", "17/09/2026", "TP_Bloc3_Enquete_Email_Suspect_Etudiant", "https://docs.google.com/document/d/1oKkLbd1n-THysKBLNx79yPEA3Vc3vxzncM6fuLy5-LU/edit", "Le tableau des indices et la fiche de réflexes."], ["Mots de passe, hachage et MFA", "21/09/2026", "BTS_SIO_Bloc3_Exercice_Mots_de_passe_Hachage_MFA", "https://docs.google.com/document/d/1D_GupNCB3l5GdAmwkPfqj35LB4Xe_qfQv-gRqLV66gE/edit", "Mes réponses au TP."], ["Mon premier algorithme", "25/09/2026", "TP1_Construire_son_premier_algorithme_complete", "https://docs.google.com/document/d/10Jjm24hR7vmSH9LJ6LqmVKSbKb_cVyTBlXZWw_tJKYE/edit", "Les pseudo-codes et les tests."], ["Charte informatique", "07/09/2026", "réponse charte informatique", "https://docs.google.com/document/d/1bJjZMiyF89S2Ez0hGTLJ9RKtPIfvYtVsiC5FdXvrWRw/edit", "Mes réponses aux dix situations."], ["Poste de travail Windows", "15/09/2026", "tp chapitre 2", "https://docs.google.com/document/d/1jAalVec-WbtCW3XZnQdztWh4swU9PD__96WM1mUcUlk/edit", "Mes réponses du TP."], ["Machine virtuelle Ubuntu", "22/09/2026", "ubuntu", "https://docs.google.com/document/d/1ujv8qayDpeodb-s-1J9CfJ1RkNlCg57DcfhnR2JemfU/edit", "Mes notes sur les réglages de la machine."], ["Veille sur le phishing (présentation)", "10/12/2026", "Veille info Hameçonnage et protection des comptes", "https://docs.google.com/presentation/d/1Z8kqseJwJTCMMbMA3oQRM_UpD6m2T2BYKLHUNI1DrB0/edit", "Les diapositives de ma veille."], ["Veille sur le phishing (document)", "19/11/2026", "Veille informatique - Hameçonnage et protection des comptes", "https://docs.google.com/document/d/1HmMddrMmOnY6vFOQ0_c3KDefu-3Ca8R-BZyYzaw_PCw/edit", "Mon document de veille."]];
+function esc(s) { var d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+function renderList() {
+  document.getElementById("list").innerHTML = DATA.map(function (f) {
+    var h = "<article class=\"card fiche\"><div class=\"fhead\"><span class=\"plate\"><svg class=\"ic\" width=\"34\" height=\"34\" aria-hidden=\"true\"><use href=\"#" + f.ico + "\"/></svg></span><div><h3>" + esc(f.title) + "</h3><small>" + esc(f.date) + "</small></div></div><dl>";
+    h += "<dt>Contexte</dt><dd>" + esc(f.contexte) + "</dd>";
+    h += "<dt>Ce que j'ai fait</dt><dd>" + esc(f.fait) + "</dd>";
+    h += "<dt>Ce que j'ai appris</dt><dd>" + esc(f.appris) + "</dd>";
+    h += "<dt>Preuve</dt><dd>Document : " + esc(f.preuve) + "</dd></dl>";
+    if (f.todo) { h += "<div class=\"todo\">" + esc(f.todo) + "</div>"; }
+    return h + "</article>";
+  }).join("");
+}
+
+var tabEls = {}, panelEls = {};
+TABS.forEach(function (id) { tabEls[id] = document.getElementById("t-" + id); panelEls[id] = document.getElementById("p-" + id); });
+function current() { var h = (location.hash || "").slice(1); return TABS.indexOf(h) > -1 ? h : "accueil"; }
+function show(id, scroll) {
+  TABS.forEach(function (t) {
+    var on = t === id;
+    tabEls[t].setAttribute("aria-selected", String(on));
+    tabEls[t].tabIndex = on ? 0 : -1;
+    panelEls[t].hidden = !on;
+  });
+  var nav = document.getElementById("tabs"), el = tabEls[id];
+  nav.scrollLeft = el.offsetLeft - (nav.clientWidth - el.offsetWidth) / 2;
+  if (scroll) { window.scrollTo(0, 0); }
+}
+function go(id) { if (location.hash === "#" + id) { show(id, true); } else { location.hash = id; } }
+window.addEventListener("hashchange", function () { show(current(), true); });
+document.getElementById("tabs").addEventListener("click", function (e) {
+  var t = e.target.closest(".tab");
+  if (t) { go(t.id.slice(2)); }
+});
+document.getElementById("tabs").addEventListener("keydown", function (e) {
+  var i = TABS.indexOf(current()), n = -1;
+  if (e.key === "ArrowRight") { n = (i + 1) % TABS.length; }
+  else if (e.key === "ArrowLeft") { n = (i + TABS.length - 1) % TABS.length; }
+  if (n > -1) { e.preventDefault(); go(TABS[n]); tabEls[TABS[n]].focus(); }
+});
+document.addEventListener("click", function (e) {
+  var g = e.target.closest("[data-go]");
+  if (g) { go(g.getAttribute("data-go")); }
+});
+document.getElementById("preuves").innerHTML = PREUVES.map(function (r) {
+  return "<tr><td>" + esc(r[0]) + "</td><td>" + esc(r[1]) + "</td><td><a href=\"" + r[3] + "\" target=\"_blank\" rel=\"noopener\">" + esc(r[2]) + "</a><br><small>" + esc(r[4]) + "</small></td></tr>";
+}).join("");
+renderList();
+show(current(), false);
+</script>
 
 </body>
 </html>
